@@ -88,6 +88,25 @@ test("every referenced custom property is defined", () => {
   assert.deepEqual(missing, [], `undefined custom properties: ${missing}`);
 });
 
+test("every message type The Lounge renders is a chat type or a status line", () => {
+  // MessageType in shared/types/msg.ts, The Lounge 4.5.2 and master
+  const chat = ["message", "action", "notice", "wallops", "error", "monospace_block", "unhandled", "warn", "note"];
+  const status = [
+    "away", "back", "chghost", "ctcp", "ctcp_request", "invite", "join", "kick", "login", "logout",
+    "mode", "mode_channel", "mode_user", "nick", "part", "plugin", "quit", "raw", "topic",
+    "topic_set_by", "whois",
+  ];
+  const rule = code.match(/#chat \.msg:is\(([^)]*)\)\s*\{[^}]*--msg-from:\s*none/);
+  assert.ok(rule, "missing the status-line rule (the one that sets --msg-from: none)");
+  const listed = [...rule[1].matchAll(/\[data-type="([a-z_]+)"\]/g)].map((m) => m[1]);
+  assert.deepEqual(
+    listed.filter((t) => t !== "condensed").sort(),
+    [...status].sort(),
+    "the status-line rule should list exactly the status types",
+  );
+  assert.deepEqual(chat.filter((t) => listed.includes(t)), [], "chat types in the status list");
+});
+
 test("the mention badge sets its text colour (core's beats the plain badge's)", () => {
   const rule = code.match(/\.channel-list-item \.badge\.highlight\s*\{([^}]*)\}/);
   assert.ok(rule, "missing .channel-list-item .badge.highlight rule");

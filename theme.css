@@ -91,6 +91,7 @@
   /* Layout */
   --sidebar-w:  220px;
   --header-h:   45px;
+  --msg-gap:    18px; /* above each message that starts a new header */
 
   /* Shape */
   --r:    6px;
@@ -563,7 +564,7 @@ code, kbd, pre, .irc-monospace {
   transition: background var(--t);
   border-left: none;
 }
-#chat .msg:not(.previous-source) { margin-top: 18px; }
+#chat .msg:not(.previous-source) { margin-top: var(--msg-gap); }
 
 /* A little breathing room between grouped lines from the same sender — fully
    zero gap (TheLounge's default for consecutive messages) reads as run-on
@@ -606,6 +607,7 @@ code, kbd, pre, .irc-monospace {
   white-space: nowrap;
   -webkit-mask-image: none;
   mask-image: none;
+  display: var(--msg-from, block); /* block: what a flex item gets anyway */
 }
 #chat .msg.previous-source .from { display: none; }
 
@@ -665,7 +667,7 @@ code, kbd, pre, .irc-monospace {
   order: 2;
   border-left: none;    /* override TheLounge's left border */
   padding: 1px 0 2px;
-  color: var(--c-text);
+  color: var(--msg-fg, var(--c-text));
   word-break: normal;   /* override TheLounge's word-break: break-all */
   overflow-wrap: anywhere;
   min-width: 0;
@@ -675,16 +677,16 @@ code, kbd, pre, .irc-monospace {
 
 /* Own messages: the accent border and tint set them apart; the nick keeps
    its full colour (fading it took it below 4.5:1) */
-#chat .msg.self .content    { color: var(--c-soft); }
+#chat .msg.self .content    { color: var(--msg-fg, var(--c-soft)); }
 
 #chat .msg.self {
-  border-left: 3px solid var(--c-accent);
+  border-left: 3px solid var(--self-accent, var(--c-accent));
   padding-left: 13px; /* 3px border + 13px = 16px from edge, keeps text aligned with other messages */
-  background: color-mix(in srgb, var(--c-accent) 8%, transparent);
+  background: color-mix(in srgb, var(--self-accent, var(--c-accent)) 8%, transparent);
 }
 
 #chat .msg.self:hover {
-  background: color-mix(in srgb, var(--c-accent) 12%, transparent);
+  background: color-mix(in srgb, var(--self-accent, var(--c-accent)) 12%, transparent);
 }
 
 /* Highlights / mentions */
@@ -782,42 +784,37 @@ code, kbd, pre, .irc-monospace {
 #chat .msg[data-type="notice"] .content     { color: var(--c-notice); }
 #chat .msg[data-type="notice"] .from .user  { color: var(--c-notice) !important; }
 
-/* Note: :is() specificity equals its most-specific argument. All args here are
-   attribute selectors (0,1,0), so specificity is uniform across the group.
-   Nesting (&) is avoided — it requires Chrome 120+/Firefox 121+/Safari 17.2+;
-   explicit child selectors work in all browsers that support :is(). */
-#chat .msg:is(
-  [data-type="join"],        [data-type="part"],    [data-type="quit"],
-  [data-type="kick"],        [data-type="mode"],    [data-type="nick"],
-  [data-type="topic"],       [data-type="whois"],   [data-type="ctcp"],
-  [data-type="plugin"],      [data-type="raw"],     [data-type="motd"],
-  [data-type="banlist"],     [data-type="ignorelist"],
-  [data-type="channellist"]
-) { margin-top: 0; }
+/* ── Status lines ──
+   Events rather than chat: joins, parts, modes, topics, whois replies, …
+   They carry no nick header, sit without a gap and use smaller muted text.
+   This is the only list of status types: the rules for .msg, .from, .content
+   and .msg.self read the custom properties set here, and the properties
+   reach the expanded rows inside a condensed group too.
 
-#chat .msg:is(
-  [data-type="join"],   [data-type="part"],   [data-type="quit"],
-  [data-type="kick"],   [data-type="mode"],   [data-type="nick"],
-  [data-type="topic"],  [data-type="whois"],  [data-type="ctcp"],
-  [data-type="plugin"], [data-type="raw"],    [data-type="motd"],
-  [data-type="banlist"],[data-type="ignorelist"],[data-type="channellist"]
-) .time    { color: var(--c-muted); font-size: 10.5px; }
+   --self-accent: status events you triggered yourself (changing the topic,
+   setting a mode, kicking someone, …) come back tagged .self, same as a chat
+   message. Transparent drops the own-message border and tint from them; the
+   border keeps its width so the text inset doesn't shift.
 
+   test/theme.test.mjs checks that every message type The Lounge renders is
+   either in this list or a chat type. */
 #chat .msg:is(
-  [data-type="join"],   [data-type="part"],   [data-type="quit"],
-  [data-type="kick"],   [data-type="mode"],   [data-type="nick"],
-  [data-type="topic"],  [data-type="whois"],  [data-type="ctcp"],
-  [data-type="plugin"], [data-type="raw"],    [data-type="motd"],
-  [data-type="banlist"],[data-type="ignorelist"],[data-type="channellist"]
-) .from    { display: none; }
+  [data-type="away"],         [data-type="back"],     [data-type="chghost"],
+  [data-type="condensed"],    [data-type="ctcp"],     [data-type="ctcp_request"],
+  [data-type="invite"],       [data-type="join"],     [data-type="kick"],
+  [data-type="login"],        [data-type="logout"],   [data-type="mode"],
+  [data-type="mode_channel"], [data-type="mode_user"], [data-type="nick"],
+  [data-type="part"],         [data-type="plugin"],   [data-type="quit"],
+  [data-type="raw"],          [data-type="topic"],    [data-type="topic_set_by"],
+  [data-type="whois"]
+) {
+  --msg-gap: 0;
+  --msg-from: none;
+  --msg-fg: var(--c-muted);
+  --self-accent: transparent;
 
-#chat .msg:is(
-  [data-type="join"],   [data-type="part"],   [data-type="quit"],
-  [data-type="kick"],   [data-type="mode"],   [data-type="nick"],
-  [data-type="topic"],  [data-type="whois"],  [data-type="ctcp"],
-  [data-type="plugin"], [data-type="raw"],    [data-type="motd"],
-  [data-type="banlist"],[data-type="ignorelist"],[data-type="channellist"]
-) .content { color: var(--c-muted); font-size: 12.5px; }
+  font-size: 12.5px;
+}
 
 #chat .msg[data-type="error"] .content { color: var(--c-danger); }
 
@@ -837,37 +834,10 @@ code, kbd, pre, .irc-monospace {
 /* stylelint-disable-next-line selector-class-pattern -- core's class name */
 #chat .msg.channel_list_loading .text { color: var(--c-muted); }
 
-/* Status events you triggered yourself (changing the topic, setting a mode,
-   kicking someone, …) come back from the server tagged .self same as a
-   chat message — confirmed live: /topic and /mode sent by the viewer picked
-   up the self left-border + accent background meant for messages they
-   typed, which reads as noise on what's really a muted system line. These
-   types are already singled out above as "not really a message" (no
-   avatar, no margin, muted text) — self shouldn't re-add emphasis here.
-   Border stays transparent rather than `none` so the 16px/12px (mobile)
-   text inset .msg.self relies on doesn't shift. */
-#chat .msg.self:is(
-  [data-type="join"],        [data-type="part"],    [data-type="quit"],
-  [data-type="kick"],        [data-type="mode"],    [data-type="nick"],
-  [data-type="topic"],       [data-type="whois"],   [data-type="ctcp"],
-  [data-type="plugin"],      [data-type="raw"],     [data-type="motd"],
-  [data-type="banlist"],     [data-type="ignorelist"],
-  [data-type="channellist"], [data-type="condensed"]
-) {
-  border-left-color: transparent;
-  background: none;
-}
-
 /* ── Condensed status messages (collapsed joins/parts/quits) ──
    TheLounge groups consecutive status events into one expandable summary row.
-   Style it to match the muted status look and hint at its toggle affordance. */
-#chat .msg[data-type="condensed"] { margin-top: 0; }
-
-#chat .condensed-summary .content {
-  color: var(--c-muted);
-  font-size: 12.5px;
-}
-
+   It is a status line (above); its summary brightens on hover to hint that
+   it toggles. */
 #chat .condensed-summary .content:hover {
   color: var(--c-soft);
   text-decoration: none;
@@ -1917,7 +1887,7 @@ kbd {
     align-items: baseline;
     padding: 0 12px;
   }
-  #chat .msg:not(.previous-source) { margin-top: 14px; }
+  :root { --msg-gap: 14px; }
 
   /* Grouped-message timestamp: match the 12px message padding on mobile */
   #chat .msg.previous-source .time { right: 12px; }
@@ -2125,7 +2095,7 @@ kbd {
   }
 
   /* Own messages: keep the left border as the only visual marker */
-  #chat .msg.self { border-left-color: Highlight; }
+  #chat .msg.self { border-left-color: var(--self-accent, Highlight); }
 
   /* Highlight / mention row */
   #chat .chat-view .msg.highlight {
