@@ -16,7 +16,8 @@ thelounge install thelounge-theme-chat
 ```
 
 Then pick **Chat** under Settings → Appearance → Theme. The theme supports
-The Lounge 4.0 and later.
+The Lounge 4.0 and later, in Chrome 111, Firefox 113, Safari 16.4 or later
+(2023 onwards).
 
 ## What it looks like
 
@@ -67,8 +68,6 @@ The Lounge 4.0 and later.
   clicks.
 - Touch screens get larger targets in the channel list and the user list, and
   16px inputs, so iOS Safari doesn't zoom on focus.
-- Browsers without `color-mix()` (Chrome before 111, Firefox before 113,
-  Safari before 16.2) get flat colours in its place.
 - Printing hides the sidebar, the input and the buttons, prints black on
   white and shows every timestamp.
 
@@ -87,8 +86,8 @@ The tests (`test/theme.test.mjs`, Node's built-in runner, no extra
 dependencies) check that the braces balance, that both schemes are present,
 that all 32 nick colours exist in both, that the contrast ratios hold, that
 the accessibility media queries exist, that every `var()` names a defined
-token, that every `color-mix()` has a fallback, that the `thelounge` manifest
-in `package.json` is valid and that the minified build exists.
+token, that the `thelounge` manifest in `package.json` is valid and that the
+minified build exists.
 
 ### Testing a local build in The Lounge
 

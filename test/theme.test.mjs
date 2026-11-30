@@ -102,42 +102,6 @@ test("package.json declares a valid TheLounge theme", () => {
   assert.ok(pkg.keywords.includes("thelounge-theme"), "missing thelounge-theme keyword");
 });
 
-test("every color-mix() use is covered by the @supports not fallback block", () => {
-  // Strip CSS comments first so commented-out examples don't skew counts.
-  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
-
-  // Verify the fallback block exists, and that its condition includes the
-  // `color:` property. A bare `@supports not (color-mix(...))` (no property)
-  // is invalid feature-query grammar and evaluates to true unconditionally —
-  // i.e. the "legacy fallback" block would silently win in every modern
-  // browser instead of only in ones that actually lack color-mix() support.
-  assert.doesNotMatch(
-    stripped,
-    /@supports\s+not\s+\(\s*color-mix\(/,
-    "malformed @supports condition: bare `(color-mix(...))` has no `property:` " +
-      "prefix, so `not (...)` evaluates to true even where color-mix() is supported",
-  );
-  const supportsIdx = stripped.indexOf("@supports not (color: color-mix(");
-  assert.ok(supportsIdx !== -1, "missing @supports not (color: color-mix()) fallback block");
-
-  // Verify the fallback block body is non-empty (contains actual override rules).
-  const blockOpen = stripped.indexOf("{", supportsIdx);
-  const fallbackBody = stripped.slice(blockOpen + 1);
-  assert.ok(
-    fallbackBody.trim().length > 200,
-    "@supports not fallback block appears empty — add override rules for each color-mix() use",
-  );
-
-  // Snapshot: if this count grows, add a corresponding fallback rule and update the number.
-  const modernSection = stripped.slice(0, supportsIdx);
-  const count = (modernSection.match(/color-mix\(/g) || []).length;
-  assert.equal(
-    count,
-    22,
-    `color-mix() use count changed (was 22, now ${count}) — add a fallback rule to the @supports not block and update this snapshot`,
-  );
-});
-
 test("build output exists, is non-empty and smaller than source", () => {
   const min = join(root, "theme.min.css");
   assert.ok(existsSync(min), "theme.min.css not built — run `npm run build`");
