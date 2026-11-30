@@ -59,7 +59,8 @@ The Lounge 4.0 and later, in Chrome 111, Firefox 113, Safari 16.4 or later
   foreground and a background mIRC colour, which keeps the sender's pair, and
   the extended mIRC colours 16 to 98, which are drawn as The Lounge defines
   them (checked 2026-11-24).
-- `prefers-reduced-motion: reduce` turns off animations and transitions.
+- `prefers-reduced-motion: reduce` turns off animations and transitions, The
+  Lounge's own included.
 - `prefers-contrast: more` strengthens borders and darkens or lightens the
   secondary text.
 - `forced-colors: active` (Windows high contrast) maps the unread, active and

@@ -2098,15 +2098,20 @@ kbd {
    24. Reduced motion
    ───────────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  * { --t: 0ms !important; }
-
-  /* Grouped-message timestamps rely on an opacity transition to reveal on hover.
-     With motion disabled that transition is suppressed, so make them always
-     visible (in --c-muted) instead of requiring a hover to trigger the snap. */
-  #chat .msg.previous-source .time {
-    opacity: 1;
-    transition: none;
+  /* Every transition and animation, The Lounge's own included (the sidebar,
+     overlays, the scroll-down button, …): near-zero rather than none, so
+     transitionend and animationend still fire for scripts that wait on them */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
+
+  /* Grouped-message timestamps are revealed by a fade on hover; without
+     motion they stay visible (in --c-muted) instead */
+  #chat .msg.previous-source .time { opacity: 1; }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
