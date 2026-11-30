@@ -1073,6 +1073,24 @@ code, kbd, pre, .irc-monospace {
   border-radius: 9999px;
 }
 
+/* ── Sticky date ──────────────────────────────────────────────────────────────
+   Each day's marker sticks to the top of the chat while you scroll through
+   that day, so the date of what you're reading stays in view; the next day's
+   marker takes its place. Where the browser can tell that it is stuck
+   (scroll-state queries, Chrome 133+), the full-width rule hides and the pill
+   lifts off the messages with a shadow. */
+#chat .date-marker-container {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  container-type: scroll-state;
+}
+
+@container scroll-state(stuck: top) {
+  #chat .date-marker::before { visibility: hidden; }
+  .date-marker-text { box-shadow: var(--shadow-sm); }
+}
+
 /* ── Date marker container ────────────────────────────────────────────────── */
 #chat .date-marker {
   position: relative;       /* anchor for ::before absolute line */
@@ -2161,6 +2179,9 @@ kbd {
    Strip navigation chrome and restore timestamps so chat logs print cleanly.
    ───────────────────────────────────────────────────────────────────────────── */
 @media print {
+  /* Dates print where they fall, not stuck to the top of each page */
+  #chat .date-marker-container { position: static; }
+
   /* Hide all non-content UI */
   #sidebar,
   #chat .userlist,
