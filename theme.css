@@ -71,6 +71,7 @@
   --header-h:   45px;
   --msg-gap:    18px; /* above each message that starts a new header */
   --msg-pad-x:  16px; /* from the window edge to the message text */
+  --measure:    75ch; /* longest message line: about 90 characters of prose */
 
   /* Shape */
   --r:    6px;
@@ -705,6 +706,12 @@ code, kbd, pre, .irc-monospace {
   word-break: normal;   /* override TheLounge's word-break: break-all */
   overflow-wrap: anywhere;
   min-width: 0;
+
+  /* Lines running the full width of a wide window are hard to follow back to
+     the next line's start. Padding, not max-width: the text stays a full-width
+     flex item, so it still wraps below the nick, and row backgrounds still
+     span the window */
+  padding-right: max(0px, 100% - var(--measure));
   text-align: left;
   text-wrap: pretty;    /* avoid orphaned last words (Chrome 117+, progressive) */
 }
