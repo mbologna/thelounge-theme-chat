@@ -423,6 +423,15 @@ code, kbd, pre, .irc-monospace {
   border-left-color: var(--c-unread);
 }
 
+/* Muted channels: core fades the row to half opacity, about 2:1, so they take
+   the muted text colour instead, unread or not, unless the channel is open */
+.channel-list-item.is-muted { opacity: 1; }
+
+.channel-list-item.is-muted:not(.active),
+.channel-list-item.is-muted:not(.active) .name {
+  color: var(--c-muted);
+}
+
 /* color restated: core's .badge.highlight sets #49505a at higher specificity
    than .badge above, which left the count at 1.1:1 on the red fill */
 .channel-list-item .badge.highlight {
@@ -872,6 +881,11 @@ code, kbd, pre, .irc-monospace {
 /* ─────────────────────────────────────────────────────────────────────────────
    9. Nick colours — light mode
    ───────────────────────────────────────────────────────────────────────────── */
+
+/* With coloured nicknames turned off (Settings → Appearance) a nick has no
+   color-N class: body text rather than core's green, 2.8:1 on this background */
+.user { color: var(--c-text); }
+
 .user.color-1  { color: #b91c1c; }
 .user.color-2  { color: #a04a08; }
 .user.color-3  { color: #137337; }
