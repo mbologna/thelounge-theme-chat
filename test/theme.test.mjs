@@ -90,14 +90,14 @@ test("every referenced custom property is defined", () => {
 
 test("every message type The Lounge renders is a chat type or a status line", () => {
   // MessageType in shared/types/msg.ts, The Lounge 4.5.2 and master
-  const chat = ["message", "action", "notice", "wallops", "error", "monospace_block", "unhandled", "warn", "note"];
+  const chat = ["message", "action", "notice", "wallops", "monospace_block", "unhandled", "warn", "note"];
   const status = [
-    "away", "back", "chghost", "ctcp", "ctcp_request", "invite", "join", "kick", "login", "logout",
+    "away", "back", "chghost", "ctcp", "ctcp_request", "error", "invite", "join", "kick", "login", "logout",
     "mode", "mode_channel", "mode_user", "nick", "part", "plugin", "quit", "raw", "topic",
     "topic_set_by", "whois",
   ];
-  const rule = code.match(/#chat \.msg:is\(([^)]*)\)\s*\{[^}]*--msg-from:\s*none/);
-  assert.ok(rule, "missing the status-line rule (the one that sets --msg-from: none)");
+  const rule = code.match(/#chat \.msg:is\(([^)]*)\)\s*\{[^}]*--msg-gap:\s*0;/);
+  assert.ok(rule, "missing the status-line rule (the one that sets --msg-gap: 0)");
   const listed = [...rule[1].matchAll(/\[data-type="([a-z_]+)"\]/g)].map((m) => m[1]);
   assert.deepEqual(
     listed.filter((t) => t !== "condensed").sort(),
@@ -236,6 +236,12 @@ for (const [scheme, t, nicks] of [
     }
     for (const fill of ["accent", "accent-strong", "unread", "unread-muted", "danger", "danger-strong"]) {
       pairs.push([`on-accent on ${fill}`, c("on-accent"), c(fill), 4.5]);
+    }
+    // Status-line icons: graphics, 3:1 (WCAG 1.4.11), wherever a row can sit
+    for (const icon of ["success", "danger", "muted"]) {
+      for (const [name, surface] of Object.entries(surfaces)) {
+        pairs.push([`${icon} icon on ${name}`, c(icon), surface, 3]);
+      }
     }
     for (const text of ["notice", "action"]) {
       for (const name of ["bg", "own message", "highlighted row"]) {

@@ -71,6 +71,7 @@
   --header-h:   45px;
   --msg-gap:    18px; /* above each message that starts a new header */
   --msg-pad-x:  16px; /* from the window edge to the message text */
+  --measure:    75ch; /* longest message line: about 90 characters of prose */
 
   /* Shape */
   --r:    6px;
@@ -631,9 +632,20 @@ code, kbd, pre, .irc-monospace {
   white-space: nowrap;
   -webkit-mask-image: none;
   mask-image: none;
-  display: var(--msg-from, block); /* block: what a flex item gets anyway */
+  min-width: var(--msg-from-w, 0);
 }
 #chat .msg.previous-source .from { display: none; }
+
+/* Event icons: core draws a FontAwesome glyph in .from::before for status
+   lines and actions. It sits centred in the avatar column, so event text
+   lines up with the nicks above it */
+#chat .msg[data-type] .from::before {
+  display: inline-block;
+  width: 18px;
+  margin-right: 5px;
+  text-align: center;
+  color: var(--msg-icon, currentcolor);
+}
 
 #chat .from .user {
   font-weight: var(--fw-semibold);
@@ -657,7 +669,7 @@ code, kbd, pre, .irc-monospace {
 /* ── "·" separator + time: header line, after nick ── */
 #chat .time {
   flex: 0 0 auto;
-  order: 1;
+  order: var(--msg-time-order, 1);
   width: auto;          /* override TheLounge's 55px */
   font-size: 11px;
   font-variant-numeric: tabular-nums; /* HH:MM columns stay fixed-width */
@@ -668,7 +680,7 @@ code, kbd, pre, .irc-monospace {
 }
 
 #chat .msg:not(.previous-source) .time::before {
-  content: "· ";
+  content: var(--msg-time-sep, "· ");
   padding-right: 2px; /* color inherited from .time */
 }
 
@@ -686,7 +698,7 @@ code, kbd, pre, .irc-monospace {
 
 /* ── Content: wraps to its own line below the nick/time header ── */
 #chat .content {
-  flex: 0 0 100%;       /* override TheLounge's flex: 1 1 auto — intentional: always full-width, always wraps to its own flex line */
+  flex: var(--msg-content-flex, 0 0 100%); /* override TheLounge's flex: 1 1 auto — full width, so it wraps to its own flex line */
   order: 2;
   border-left: none;    /* override TheLounge's left border */
   padding: 1px 0 2px;
@@ -694,6 +706,12 @@ code, kbd, pre, .irc-monospace {
   word-break: normal;   /* override TheLounge's word-break: break-all */
   overflow-wrap: anywhere;
   min-width: 0;
+
+  /* Lines running the full width of a wide window are hard to follow back to
+     the next line's start. Padding, not max-width: the text stays a full-width
+     flex item, so it still wraps below the nick, and row backgrounds still
+     span the window */
+  padding-right: max(0px, 100% - var(--measure));
   text-align: left;
   text-wrap: pretty;    /* avoid orphaned last words (Chrome 117+, progressive) */
 }
@@ -810,11 +828,12 @@ code, kbd, pre, .irc-monospace {
 #chat .msg[data-type="notice"] .from .user  { color: var(--c-notice) !important; }
 
 /* ── Status lines ──
-   Events rather than chat: joins, parts, modes, topics, whois replies, …
-   They carry no nick header, sit without a gap and use smaller muted text.
-   This is the only list of status types: the rules for .msg, .from, .content
-   and .msg.self read the custom properties set here, and the properties
-   reach the expanded rows inside a condensed group too.
+   Events rather than chat: joins, parts, modes, topics, whois replies,
+   errors, … Each is one compact row: the event icon in the avatar column, the
+   text in smaller muted type, the time at the end. No gap above it.
+   This is the only list of status types: the rules for .msg, .from, .time,
+   .content and .msg.self read the custom properties set here, and the
+   properties reach the expanded rows inside a condensed group too.
 
    --self-accent: status events you triggered yourself (changing the topic,
    setting a mode, kicking someone, …) come back tagged .self, same as a chat
@@ -826,6 +845,7 @@ code, kbd, pre, .irc-monospace {
 #chat .msg:is(
   [data-type="away"],         [data-type="back"],     [data-type="chghost"],
   [data-type="condensed"],    [data-type="ctcp"],     [data-type="ctcp_request"],
+  [data-type="error"],
   [data-type="invite"],       [data-type="join"],     [data-type="kick"],
   [data-type="login"],        [data-type="logout"],   [data-type="mode"],
   [data-type="mode_channel"], [data-type="mode_user"], [data-type="nick"],
@@ -834,11 +854,35 @@ code, kbd, pre, .irc-monospace {
   [data-type="whois"]
 ) {
   --msg-gap: 0;
-  --msg-from: none;
   --msg-fg: var(--c-muted);
+  --msg-icon: var(--c-muted);
   --self-accent: transparent;
 
+  /* One row: the icon column (18px disc + 5px, even for events without an
+     icon), the text taking the rest, the time last, without its "·" */
+  --msg-from-w: 23px;
+  --msg-content-flex: 1 1 0;
+  --msg-time-order: 3;
+  --msg-time-sep: none;
+
   font-size: 12.5px;
+}
+
+/* Icons in the colour of what happened: someone arrived, or left */
+#chat .msg:is([data-type="join"], [data-type="invite"], [data-type="login"]) {
+  --msg-icon: var(--c-success);
+}
+
+#chat .msg:is([data-type="part"], [data-type="quit"], [data-type="kick"], [data-type="logout"], [data-type="error"]) {
+  --msg-icon: var(--c-danger);
+}
+
+/* Core has no icon for errors: a warning sign, in core's icon font */
+#chat .msg[data-type="error"] .from::before {
+  content: "\f071"; /* https://fontawesome.com/icons/exclamation-triangle?style=solid */
+  /* stylelint-disable-next-line font-family-no-missing-generic-family-keyword -- an icon font, as core declares it */
+  font: normal normal normal 14px/1 FontAwesome;
+  font-size: inherit;
 }
 
 #chat .msg[data-type="error"] .content { color: var(--c-danger); }
@@ -1034,6 +1078,24 @@ code, kbd, pre, .irc-monospace {
   text-transform: uppercase;
   padding: 2px 10px;
   border-radius: 9999px;
+}
+
+/* ── Sticky date ──────────────────────────────────────────────────────────────
+   Each day's marker sticks to the top of the chat while you scroll through
+   that day, so the date of what you're reading stays in view; the next day's
+   marker takes its place. Where the browser can tell that it is stuck
+   (scroll-state queries, Chrome 133+), the full-width rule hides and the pill
+   lifts off the messages with a shadow. */
+#chat .date-marker-container {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  container-type: scroll-state;
+}
+
+@container scroll-state(stuck: top) {
+  #chat .date-marker::before { visibility: hidden; }
+  .date-marker-text { box-shadow: var(--shadow-sm); }
 }
 
 /* ── Date marker container ────────────────────────────────────────────────── */
@@ -1999,6 +2061,11 @@ kbd {
     --msg-gap:   14px;
     --msg-pad-x: 12px;
   }
+
+  /* Core adds a space after .from on phones, where its layout turns inline;
+     the flex layout has no use for it, and it pushed event text 4px past
+     the icon column */
+  #chat .from::after { content: none; }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -2119,6 +2186,9 @@ kbd {
    Strip navigation chrome and restore timestamps so chat logs print cleanly.
    ───────────────────────────────────────────────────────────────────────────── */
 @media print {
+  /* Dates print where they fall, not stuck to the top of each page */
+  #chat .date-marker-container { position: static; }
+
   /* Hide all non-content UI */
   #sidebar,
   #chat .userlist,
