@@ -1,7 +1,0 @@
-.github/
-.editorconfig
-.stylelintrc.yml
-test/
-*.png
-*.jpg
-*.gif
