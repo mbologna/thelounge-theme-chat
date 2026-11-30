@@ -507,7 +507,10 @@ code, kbd, pre, .irc-monospace {
 }
 
 #footer .btn:hover,
-#footer button:hover { color: var(--c-text); }
+#footer button:hover {
+  color: var(--c-text);
+  background: var(--c-hover); /* core's is its navy at half opacity */
+}
 
 /* Core hardcodes an active footer button (e.g. open Settings) to white text
    on a dark navy background — override both for the same reason as the
@@ -538,6 +541,22 @@ code, kbd, pre, .irc-monospace {
   font-size: 14px;
   color: var(--c-text);
   white-space: nowrap;
+}
+
+/* Editing the topic: core draws a fixed grey border and grey save icon */
+#chat .header .topic-input {
+  border-color: var(--c-border-ui);
+  border-radius: var(--r-sm);
+}
+#chat .header .topic-input:focus { border-color: var(--c-accent); }
+.topic-container .save-topic span { color: var(--c-soft); }
+.topic-container .save-topic span:hover { color: var(--c-text); }
+
+/* The dot on the sidebar toggle that signals unread mentions while the
+   sidebar is hidden: core's red, ringed in the window colour */
+#viewport .lt::after {
+  background-color: var(--c-unread);
+  border-color: var(--c-panel);
 }
 
 #chat .header .topic {
@@ -862,6 +881,20 @@ code, kbd, pre, .irc-monospace {
 /* stylelint-disable-next-line selector-class-pattern -- core's class name */
 #chat .msg.channel_list_loading .text { color: var(--c-muted); }
 
+/* The eye marker on a message sent to the channel's operators only
+   (@#channel): core's orange pill becomes a neutral chip */
+#chat .msg-statusmsg {
+  background: var(--c-elevated);
+  border: 1px solid var(--c-border-mid);
+  color: var(--c-soft);
+}
+
+/* Ban, invite, ignore and channel lists: core's #eee row rules show as
+   bright lines in dark mode */
+#chat table:is(.channel-list, .ban-list, .invite-list, .ignore-list) :is(th, td) {
+  border-bottom-color: var(--c-border-mid);
+}
+
 /* ── Condensed status messages (collapsed joins/parts/quits) ──
    TheLounge groups consecutive status events into one expandable summary row.
    It is a status line (above); its summary brightens on hover to hint that
@@ -1153,15 +1186,24 @@ code, kbd, pre, .irc-monospace {
   font-weight: normal;
 }
 
-#chat .userlist .user:hover {
+/* .active is the row picked with the arrow keys while searching the list:
+   core's 10% black, which vanishes on the dark panel */
+#chat .userlist .user:hover,
+#chat .userlist .user.active {
   background: var(--c-hover);
 }
 
-.user-mode {
+/* Group headings ("Operators", "Voiced", …): core draws them as sticky
+   ::before bands in the window colour, which doesn't match the panel */
+#chat .user-mode { margin-bottom: 8px; }
+
+#chat .user-mode::before {
+  background: var(--c-panel);
   color: var(--c-muted);
   font-size: 10.5px;
   font-weight: var(--fw-bold);
   letter-spacing: 0.08em;
+  line-height: var(--lh);
   text-transform: uppercase;
   padding: 10px 14px 3px;
   -webkit-user-select: none;
@@ -1593,6 +1635,17 @@ button:disabled {
   border-color: var(--c-accent);
 }
 
+/* Core rings a focused .input or .btn in its own green, after a mouse click
+   too: no ring on focus, the accent glow for keyboard focus (buttons get the
+   outline further down) */
+.input:focus,
+.btn:focus,
+.btn:active {
+  box-shadow: none;
+}
+
+.input:focus-visible { box-shadow: 0 0 0 3px var(--c-accent-glow); }
+
 /* Custom select arrow — strips the OS chrome and injects a themed chevron.
    The SVG is URL-encoded inline so there's no external dependency.
    select.input matches core's own selects (Settings → Theme), which carry
@@ -1824,11 +1877,17 @@ progress::-moz-progress-bar      { background: var(--c-accent); border-radius: 9
   cursor: pointer;
   transition: background var(--t), transform var(--t);
 }
+
+/* Core fills a focused or disabled button with its accent, so a clicked
+   button stayed coloured until something else took focus */
+.btn:focus,
+.btn:disabled       { background: var(--c-elevated); color: var(--c-text); }
 .btn:hover          { background: var(--c-hover); }
 .btn:active         { background: var(--c-elevated); transform: scale(0.97); }
 
 /* Destructive confirm (e.g. "Leave channel", "Clear history") */
-.btn-danger        { background: var(--c-danger); border-color: transparent; color: var(--c-on-accent); font-weight: var(--fw-medium); }
+.btn-danger,
+.btn-danger:focus  { background: var(--c-danger); border-color: transparent; color: var(--c-on-accent); font-weight: var(--fw-medium); }
 .btn-danger:hover  { background: var(--c-danger-strong); }
 .btn-danger:active { background: var(--c-danger-strong); transform: scale(0.97); }
 
@@ -1838,6 +1897,48 @@ progress::-moz-progress-bar      { background: var(--c-accent); border-radius: 9
 #settings .error,
 #settings #change-password .error { color: var(--c-danger); }
 #settings #change-password .success { color: var(--c-success); }
+
+/* The banner core shows across the top for a server error: white on its red
+   is 3.8:1 */
+#user-visible-error {
+  background: var(--c-danger);
+  color: var(--c-on-accent);
+}
+
+/* Show/hide password eye: core's fixed blue-grey, red while visible */
+.password-container .reveal-password span { color: var(--c-soft); }
+.password-container .reveal-password span:hover { color: var(--c-text); }
+.password-container .reveal-password-visible span::before { color: var(--c-danger); }
+
+/* Settings sync notice (The Lounge 4.5): core's pale blue patch, with a
+   bright blue button, in both modes */
+#settings .settings-sync-panel {
+  background: var(--c-elevated);
+  border-left: 3px solid var(--c-notice);
+  color: var(--c-text);
+}
+
+#settings .settings-sync-panel .btn {
+  color: var(--c-text);
+  border-color: var(--c-border-mid);
+}
+
+#settings .settings-sync-panel .btn:hover,
+#settings .settings-sync-panel .btn:focus {
+  background: var(--c-hover);
+  color: var(--c-text);
+}
+
+#settings .settings-sync-panel .btn:active,
+#settings .settings-sync-panel .btn:focus {
+  box-shadow: none;
+}
+
+/* Drop target while dragging a channel to reorder the list */
+.ui-sortable-ghost::after,
+.ui-sortable-dragging-touch-cue:not(.ui-sortable-dragging)::after {
+  border-color: var(--c-border-ui);
+}
 
 /* Keyboard shortcuts (Help): core draws a white key with grey edges, which
    stays white in dark mode */
