@@ -58,17 +58,23 @@ test("re-themes TheLounge's hardcoded-white floating menus", () => {
   }
 });
 
-test("themes real link-preview markup, not dead legacy selectors", () => {
+test("themes real link-preview markup", () => {
   assert.ok(code.includes(".toggle-content"), "missing .toggle-content styling");
-  // These classes do not exist in modern TheLounge — guard against regressions.
-  assert.ok(
-    !code.includes(".autocomplete-popup"),
-    "dead .autocomplete-popup selector reintroduced",
-  );
-  assert.ok(
-    !/\.preview\s+\.title/.test(code),
-    "dead .preview .title selector reintroduced",
-  );
+});
+
+test("no selectors for elements The Lounge does not render", () => {
+  // Each was styled once; none exists in The Lounge 4.5.2 or its master branch.
+  const dead = [
+    /\.autocomplete-popup\b/, // the autocomplete menu is .textcomplete-menu
+    /\.preview\s+\.title\b/, // the preview title is .toggle-content .head
+    /\.jump-to-bottom\b/, // the scroll button is .scroll-down
+    /\.drop-target\b/, // the upload overlay is #upload-overlay
+    /\.image-link\b/,
+    /\.btn-primary\b/,
+    /\.jump-to-result\b/, // results are .channel-list-item rows
+  ];
+  const found = dead.filter((re) => re.test(code)).map(String);
+  assert.deepEqual(found, [], `dead selectors reintroduced: ${found.join(", ")}`);
 });
 
 test("every referenced custom property is defined", () => {
