@@ -39,11 +39,16 @@ The Lounge 4.0 and later, in Chrome 111, Firefox 113, Safari 16.4 or later
   your nick inside it becomes a red chip. In the sidebar the channel gets a red
   left border and a red badge that pulses three times; unread messages without
   a mention get a grey badge.
+- **Line length.** Message text wraps at about 90 characters on wide
+  windows, which keeps long messages easy to read.
 - **Status lines.** Joins, parts, quits, modes, topics, nick changes, away
-  notices and the other server events sit without a gap in smaller muted text,
-  so the conversation stands out from them.
+  notices, errors and the other server events take one compact row each: an
+  icon in the avatar column (green for arrivals, red for departures and
+  errors, grey for the rest), the text in smaller muted type, and the time at
+  the end, so the conversation stands out from them.
 - **Markers.** The unread line and the date lines show their label in a pill
-  on a thin rule.
+  on a thin rule. The date sticks to the top of the chat while you scroll
+  through its day, so you always know which day you're reading.
 - **Muted channels** take the muted text colour in the sidebar.
 - **Every surface.** Context menus, autocomplete, the mentions popup, link
   previews, condensed join and part lines, `/whois` replies, code blocks,
