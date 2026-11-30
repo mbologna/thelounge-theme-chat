@@ -16,7 +16,8 @@ thelounge install thelounge-theme-chat
 ```
 
 Then pick **Chat** under Settings → Appearance → Theme. The theme supports
-The Lounge 4.0 and later.
+The Lounge 4.0 and later, in Chrome 111, Firefox 113, Safari 16.4 or later
+(2023 onwards).
 
 ## What it looks like
 
@@ -38,8 +39,12 @@ The Lounge 4.0 and later.
   your nick inside it becomes a red chip. In the sidebar the channel gets a red
   left border and a red badge that pulses three times; unread messages without
   a mention get a grey badge.
+- **Status lines.** Joins, parts, quits, modes, topics, nick changes, away
+  notices and the other server events sit without a gap in smaller muted text,
+  so the conversation stands out from them.
 - **Markers.** The unread line and the date lines show their label in a pill
   on a thin rule.
+- **Muted channels** take the muted text colour in the sidebar.
 - **Every surface.** Context menus, autocomplete, the mentions popup, link
   previews, condensed join and part lines, `/whois` replies, code blocks,
   dialogs, settings controls and the sign-in page all follow the palette, so
@@ -50,7 +55,9 @@ The Lounge 4.0 and later.
 - Text meets WCAG AA contrast (4.5:1) in both schemes and with
   `prefers-contrast: more`, including nicks, the 16 classic mIRC colours and
   the colours The Lounge itself hardcodes for times, errors and badges. No
-  text is faded with opacity. Form control borders (inputs, selects,
+  text is faded with opacity, muted channels included. Links in messages and
+  the topic are underlined, so colour is not their only cue (WCAG 1.4.1).
+  Form control borders (inputs, selects,
   checkboxes, radios), status dots and badges reach 3:1 (WCAG 1.4.11).
   `test/theme.test.mjs` computes the ratios from the CSS and fails the build
   when a pair falls short. axe-core reports no colour-contrast violations on
@@ -58,7 +65,8 @@ The Lounge 4.0 and later.
   foreground and a background mIRC colour, which keeps the sender's pair, and
   the extended mIRC colours 16 to 98, which are drawn as The Lounge defines
   them (checked 2026-11-24).
-- `prefers-reduced-motion: reduce` turns off animations and transitions.
+- `prefers-reduced-motion: reduce` turns off animations and transitions, The
+  Lounge's own included.
 - `prefers-contrast: more` strengthens borders and darkens or lightens the
   secondary text.
 - `forced-colors: active` (Windows high contrast) maps the unread, active and
@@ -67,8 +75,6 @@ The Lounge 4.0 and later.
   clicks.
 - Touch screens get larger targets in the channel list and the user list, and
   16px inputs, so iOS Safari doesn't zoom on focus.
-- Browsers without `color-mix()` (Chrome before 111, Firefox before 113,
-  Safari before 16.2) get flat colours in its place.
 - Printing hides the sidebar, the input and the buttons, prints black on
   white and shows every timestamp.
 
@@ -87,8 +93,10 @@ The tests (`test/theme.test.mjs`, Node's built-in runner, no extra
 dependencies) check that the braces balance, that both schemes are present,
 that all 32 nick colours exist in both, that the contrast ratios hold, that
 the accessibility media queries exist, that every `var()` names a defined
-token, that every `color-mix()` has a fallback, that the `thelounge` manifest
-in `package.json` is valid and that the minified build exists.
+token, that every message type The Lounge renders is a chat line or a status
+line, that links in messages are underlined, that selectors for elements The
+Lounge no longer renders don't come back, that the `thelounge` manifest in
+`package.json` is valid and that the minified build exists.
 
 ### Testing a local build in The Lounge
 

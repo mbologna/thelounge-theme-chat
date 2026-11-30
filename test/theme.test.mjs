@@ -58,17 +58,23 @@ test("re-themes TheLounge's hardcoded-white floating menus", () => {
   }
 });
 
-test("themes real link-preview markup, not dead legacy selectors", () => {
+test("themes real link-preview markup", () => {
   assert.ok(code.includes(".toggle-content"), "missing .toggle-content styling");
-  // These classes do not exist in modern TheLounge — guard against regressions.
-  assert.ok(
-    !code.includes(".autocomplete-popup"),
-    "dead .autocomplete-popup selector reintroduced",
-  );
-  assert.ok(
-    !/\.preview\s+\.title/.test(code),
-    "dead .preview .title selector reintroduced",
-  );
+});
+
+test("no selectors for elements The Lounge does not render", () => {
+  // Each was styled once; none exists in The Lounge 4.5.2 or its master branch.
+  const dead = [
+    /\.autocomplete-popup\b/, // the autocomplete menu is .textcomplete-menu
+    /\.preview\s+\.title\b/, // the preview title is .toggle-content .head
+    /\.jump-to-bottom\b/, // the scroll button is .scroll-down
+    /\.drop-target\b/, // the upload overlay is #upload-overlay
+    /\.image-link\b/,
+    /\.btn-primary\b/,
+    /\.jump-to-result\b/, // results are .channel-list-item rows
+  ];
+  const found = dead.filter((re) => re.test(code)).map(String);
+  assert.deepEqual(found, [], `dead selectors reintroduced: ${found.join(", ")}`);
 });
 
 test("every referenced custom property is defined", () => {
@@ -80,6 +86,31 @@ test("every referenced custom property is defined", () => {
   );
   const missing = [...used].filter((v) => !defined.has(v));
   assert.deepEqual(missing, [], `undefined custom properties: ${missing}`);
+});
+
+test("every message type The Lounge renders is a chat type or a status line", () => {
+  // MessageType in shared/types/msg.ts, The Lounge 4.5.2 and master
+  const chat = ["message", "action", "notice", "wallops", "error", "monospace_block", "unhandled", "warn", "note"];
+  const status = [
+    "away", "back", "chghost", "ctcp", "ctcp_request", "invite", "join", "kick", "login", "logout",
+    "mode", "mode_channel", "mode_user", "nick", "part", "plugin", "quit", "raw", "topic",
+    "topic_set_by", "whois",
+  ];
+  const rule = code.match(/#chat \.msg:is\(([^)]*)\)\s*\{[^}]*--msg-from:\s*none/);
+  assert.ok(rule, "missing the status-line rule (the one that sets --msg-from: none)");
+  const listed = [...rule[1].matchAll(/\[data-type="([a-z_]+)"\]/g)].map((m) => m[1]);
+  assert.deepEqual(
+    listed.filter((t) => t !== "condensed").sort(),
+    [...status].sort(),
+    "the status-line rule should list exactly the status types",
+  );
+  assert.deepEqual(chat.filter((t) => listed.includes(t)), [], "chat types in the status list");
+});
+
+test("links in messages are underlined, not told apart by colour alone (WCAG 1.4.1)", () => {
+  const rule = code.match(/#chat \.content a[^{,]*,[^{]*\{([^}]*)\}/);
+  assert.ok(rule, "missing the rule for links in messages");
+  assert.match(rule[1], /text-decoration:\s*underline/);
 });
 
 test("the mention badge sets its text colour (core's beats the plain badge's)", () => {
@@ -100,42 +131,6 @@ test("package.json declares a valid TheLounge theme", () => {
     "theme.min.css must be in the published files",
   );
   assert.ok(pkg.keywords.includes("thelounge-theme"), "missing thelounge-theme keyword");
-});
-
-test("every color-mix() use is covered by the @supports not fallback block", () => {
-  // Strip CSS comments first so commented-out examples don't skew counts.
-  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
-
-  // Verify the fallback block exists, and that its condition includes the
-  // `color:` property. A bare `@supports not (color-mix(...))` (no property)
-  // is invalid feature-query grammar and evaluates to true unconditionally —
-  // i.e. the "legacy fallback" block would silently win in every modern
-  // browser instead of only in ones that actually lack color-mix() support.
-  assert.doesNotMatch(
-    stripped,
-    /@supports\s+not\s+\(\s*color-mix\(/,
-    "malformed @supports condition: bare `(color-mix(...))` has no `property:` " +
-      "prefix, so `not (...)` evaluates to true even where color-mix() is supported",
-  );
-  const supportsIdx = stripped.indexOf("@supports not (color: color-mix(");
-  assert.ok(supportsIdx !== -1, "missing @supports not (color: color-mix()) fallback block");
-
-  // Verify the fallback block body is non-empty (contains actual override rules).
-  const blockOpen = stripped.indexOf("{", supportsIdx);
-  const fallbackBody = stripped.slice(blockOpen + 1);
-  assert.ok(
-    fallbackBody.trim().length > 200,
-    "@supports not fallback block appears empty — add override rules for each color-mix() use",
-  );
-
-  // Snapshot: if this count grows, add a corresponding fallback rule and update the number.
-  const modernSection = stripped.slice(0, supportsIdx);
-  const count = (modernSection.match(/color-mix\(/g) || []).length;
-  assert.equal(
-    count,
-    22,
-    `color-mix() use count changed (was 22, now ${count}) — add a fallback rule to the @supports not block and update this snapshot`,
-  );
 });
 
 test("build output exists, is non-empty and smaller than source", () => {
