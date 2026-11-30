@@ -92,6 +92,7 @@
   --sidebar-w:  220px;
   --header-h:   45px;
   --msg-gap:    18px; /* above each message that starts a new header */
+  --msg-pad-x:  16px; /* from the window edge to the message text */
 
   /* Shape */
   --r:    6px;
@@ -559,7 +560,7 @@ code, kbd, pre, .irc-monospace {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline; /* aligns nick + time on shared text baseline; .content wraps to its own flex line */
-  padding: 0 16px;
+  padding: 0 var(--msg-pad-x);
   position: relative;
   transition: background var(--t);
   border-left: none;
@@ -653,7 +654,7 @@ code, kbd, pre, .irc-monospace {
 #chat .msg.previous-source .time {
   display: block;
   position: absolute;
-  right: 16px;
+  right: var(--msg-pad-x);
   top: 2px;
   opacity: 0;
   pointer-events: none;
@@ -681,7 +682,7 @@ code, kbd, pre, .irc-monospace {
 
 #chat .msg.self {
   border-left: 3px solid var(--self-accent, var(--c-accent));
-  padding-left: 13px; /* 3px border + 13px = 16px from edge, keeps text aligned with other messages */
+  padding-left: calc(var(--msg-pad-x) - 3px); /* the 3px border included, the text lines up with other messages */
   background: color-mix(in srgb, var(--self-accent, var(--c-accent)) 8%, transparent);
 }
 
@@ -689,17 +690,19 @@ code, kbd, pre, .irc-monospace {
   background: color-mix(in srgb, var(--self-accent, var(--c-accent)) 12%, transparent);
 }
 
-/* Highlights / mentions */
-#chat .chat-view .msg.highlight {
+/* Highlights / mentions. [data-type] matches the specificity of core's
+   .chat-view[data-type="channel"] rules, which otherwise add a 5px border, a
+   1px border on .content and a 5px time inset (none on phones), shifting the
+   row's text 4px right of the others. These rules also beat .msg.self, so a
+   message of yours that mentions you is drawn as a mention. */
+#chat .chat-view[data-type] .msg.highlight {
   background: var(--c-hl-bg);
   border-left: 2px solid var(--c-hl-border);
-  padding-left: 14px; /* 2px border + 14px = 16px from edge */
+  padding-left: calc(var(--msg-pad-x) - 2px);
 }
-#chat .chat-view .msg.highlight:hover    { background: var(--c-hl-bg-hover); }
-#chat .chat-view .msg.highlight .content { color: var(--c-text); font-style: normal; border-left: none; }
-
-/* Self-highlight: own message that also mentions you — highlight wins over self styling */
-#chat .chat-view .msg.highlight.self { background: var(--c-hl-bg); border-left: 2px solid var(--c-hl-border); padding-left: 14px; }
+#chat .chat-view[data-type] .msg.highlight:hover    { background: var(--c-hl-bg-hover); }
+#chat .chat-view[data-type] .msg.highlight .content { color: var(--c-text); font-style: normal; border-left: none; }
+#chat .chat-view[data-type] .msg.highlight:not(.previous-source) .time { padding-left: 10px; }
 
 /* ── Inline mention chip: your nick highlighted within the message body ──
    TheLounge wraps your nick in a .highlight span inside .content. Styling it
@@ -1885,12 +1888,12 @@ kbd {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    padding: 0 12px;
   }
-  :root { --msg-gap: 14px; }
 
-  /* Grouped-message timestamp: match the 12px message padding on mobile */
-  #chat .msg.previous-source .time { right: 12px; }
+  :root {
+    --msg-gap:   14px;
+    --msg-pad-x: 12px;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -2057,8 +2060,7 @@ kbd {
 
   /* Preserve left-border semantic signals but in neutral ink */
   #chat .msg.self                      { border-left-color: #888 !important; background: none !important; }
-  #chat .chat-view .msg.highlight      { background: #f0f0f0 !important; border-left-color: #000 !important; filter: none !important; }
-  #chat .chat-view .msg.highlight.self { background: #f0f0f0 !important; }
+  #chat .chat-view[data-type] .msg.highlight { background: #f0f0f0 !important; border-left-color: #000 !important; filter: none !important; }
   #chat .content .highlight            { background: #e8e8e8 !important; color: #000 !important; border-color: #aaa !important; }
 
   /* Links: show URL in print */
@@ -2098,7 +2100,7 @@ kbd {
   #chat .msg.self { border-left-color: var(--self-accent, Highlight); }
 
   /* Highlight / mention row */
-  #chat .chat-view .msg.highlight {
+  #chat .chat-view[data-type] .msg.highlight {
     background: Mark;
     color: MarkText;
     border-left-color: Highlight;
