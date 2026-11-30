@@ -237,6 +237,22 @@ a:focus-visible {
   border-radius: 2px;
 }
 
+/* Links in messages and the topic differ from the text around them by colour
+   alone, at 2.6:1, short of the 3:1 WCAG 1.4.1 asks for when colour is the
+   only cue: underline them. Link-preview cards are links as a whole. */
+#chat .content a:not(.preview a),
+#chat .header .topic a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+#chat .content a:not(.preview a):hover,
+#chat .header .topic a:hover {
+  text-decoration-color: currentcolor;
+}
+
 code, kbd, pre, .irc-monospace {
   font-family: var(--font-mono);
   font-size: 0.875em;

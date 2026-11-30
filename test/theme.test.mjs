@@ -107,6 +107,12 @@ test("every message type The Lounge renders is a chat type or a status line", ()
   assert.deepEqual(chat.filter((t) => listed.includes(t)), [], "chat types in the status list");
 });
 
+test("links in messages are underlined, not told apart by colour alone (WCAG 1.4.1)", () => {
+  const rule = code.match(/#chat \.content a[^{,]*,[^{]*\{([^}]*)\}/);
+  assert.ok(rule, "missing the rule for links in messages");
+  assert.match(rule[1], /text-decoration:\s*underline/);
+});
+
 test("the mention badge sets its text colour (core's beats the plain badge's)", () => {
   const rule = code.match(/\.channel-list-item \.badge\.highlight\s*\{([^}]*)\}/);
   assert.ok(rule, "missing .channel-list-item .badge.highlight rule");
