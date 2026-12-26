@@ -12,4 +12,4 @@ permissions:
 
 jobs:
   publish:
-    uses: mbologna/.github/.github/workflows/npm-publish.yml@1e363b8502ae68a7b060e015d126242d1b2d4c88 # main
+    uses: mbologna/.github/.github/workflows/npm-publish.yml@6e2d7fa5cdc8a1ba34b7008c8da05557a3ff040c # main
